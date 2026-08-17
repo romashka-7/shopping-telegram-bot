@@ -88,6 +88,49 @@ public class TelegramBot {
     }
 
 
+    private void handleMessage(long chatId, String text)
+            throws IOException, InterruptedException {
+
+        if (text.equals("/start")) {
+
+            telegramClient.sendMessage(
+                    chatId,
+                    "Привет! Я Shopping Tracker Bot."
+            );
+
+        } else if (text.equals("/help")) {
+
+            telegramClient.sendMessage(
+                    chatId,
+                    """
+                    Команды:
+                    /add название цена
+                    /list
+                    /delete id
+                    """
+            );
+
+        } else if (text.startsWith("/add ")) {
+
+            addItem(chatId, text);
+
+        } else if (text.equals("/list")) {
+
+            showList(chatId);
+
+        } else if (text.startsWith("/delete ")) {
+
+            deleteItem(chatId, text);
+
+        } else {
+
+            telegramClient.sendMessage(
+                    chatId,
+                    "Неизвестная команда. Используй /help"
+            );
+        }
+    }
+
     private void addItem(long chatId, String text)
             throws IOException, InterruptedException {
 

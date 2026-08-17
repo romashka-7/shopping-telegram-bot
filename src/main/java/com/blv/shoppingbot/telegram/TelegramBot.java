@@ -44,26 +44,7 @@ public class TelegramBot {
                         String text = message.getText();
                         long chatId = message.getChat().getId();
 
-                        System.out.println("Message: " + text);
-
-                        switch (text) {
-
-                            case "/start" ->
-                                    telegramClient.sendMessage(
-                                            chatId,
-                                            "Привет! Я Shopping Tracker Bot."
-                                    );
-
-                            case "/help" ->
-                                    telegramClient.sendMessage(
-                                            chatId,
-                                            """
-                                            Доступные команды:
-                                            /start - запуск бота
-                                            /help - помощь
-                                            """
-                                    );
-                        }
+                        handleMessage(chatId, text);
                     }
                 }
 

@@ -1,0 +1,35 @@
+package com.blv.shoppingbot;
+
+import com.fasterxml.jackson.annotation.JsonProperty;
+
+public class BotInfo {
+
+    private long id;
+
+    @JsonProperty("is_bot")
+    private boolean bot;
+
+    @JsonProperty("first_name")
+    private String firstName;
+
+    private String username;
+
+    public BotInfo() {
+    }
+
+    public long getId() {
+        return id;
+    }
+
+    public boolean isBot() {
+        return bot;
+    }
+
+    public String getFirstName() {
+        return firstName;
+    }
+
+    public String getUsername() {
+        return username;
+    }
+}

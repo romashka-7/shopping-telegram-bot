@@ -1,4 +1,4 @@
-package com.blv.shoppingbot;
+package com.blv.shoppingbot.telegram.dto;
 
 public class GetMeResponse {
 

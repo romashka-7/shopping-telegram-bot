@@ -1,4 +1,15 @@
 package com.blv.shoppingbot.repository;
 
-public class ShoppingRepository {
+import com.blv.shoppingbot.model.ShoppingItem;
+
+import java.math.BigDecimal;
+import java.util.List;
+
+public interface ShoppingRepository {
+
+    ShoppingItem save(long chatId, String name, BigDecimal price);
+
+    List<ShoppingItem> findAllByChatId(long chatId);
+
+    boolean deleteById(long chatId, long id);
 }

@@ -1,8 +1,10 @@
 package com.blv.shoppingbot;
 
-import com.blv.shoppingbot.telegram.TelegramClient;
+import com.blv.shoppingbot.repository.InMemoryShoppingRepository;
+import com.blv.shoppingbot.repository.ShoppingRepository;
+import com.blv.shoppingbot.service.ShoppingService;
 import com.blv.shoppingbot.telegram.TelegramBot;
-
+import com.blv.shoppingbot.telegram.TelegramClient;
 import java.io.IOException;
 
 public class Main {
@@ -19,11 +21,20 @@ public class Main {
             return;
         }
 
+        ShoppingRepository repository =
+                new InMemoryShoppingRepository();
+
+        ShoppingService shoppingService =
+                new ShoppingService(repository);
+
         TelegramClient telegramClient =
                 new TelegramClient(token);
 
         TelegramBot telegramBot =
-                new TelegramBot(telegramClient);
+                new TelegramBot(
+                        telegramClient,
+                        shoppingService
+                );
 
         telegramBot.run();
     }

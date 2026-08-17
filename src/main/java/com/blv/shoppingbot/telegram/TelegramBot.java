@@ -3,15 +3,24 @@ package com.blv.shoppingbot.telegram;
 import com.blv.shoppingbot.telegram.dto.GetUpdatesResponse;
 import com.blv.shoppingbot.telegram.dto.Message;
 import com.blv.shoppingbot.telegram.dto.Update;
+import com.blv.shoppingbot.model.ShoppingItem;
+import com.blv.shoppingbot.service.ShoppingService;
+
+import java.util.List;
 
 import java.io.IOException;
 
 public class TelegramBot {
 
     private final TelegramClient telegramClient;
+    private final ShoppingService shoppingService;
 
-    public TelegramBot(TelegramClient telegramClient) {
+    public TelegramBot(
+            TelegramClient telegramClient,
+            ShoppingService shoppingService
+    ) {
         this.telegramClient = telegramClient;
+        this.shoppingService = shoppingService;
     }
 
     public void run() {
@@ -77,4 +86,135 @@ public class TelegramBot {
             }
         }
     }
+
+
+    private void addItem(long chatId, String text)
+            throws IOException, InterruptedException {
+
+        String value = text.substring(5).trim();
+
+        int lastSpace = value.lastIndexOf(" ");
+
+        if (lastSpace == -1) {
+            telegramClient.sendMessage(
+                    chatId,
+                    "Формат: /add название цена"
+            );
+            return;
+        }
+
+        String name =
+                value.substring(0, lastSpace).trim();
+
+        String price =
+                value.substring(lastSpace + 1).trim();
+
+        try {
+
+            ShoppingItem item =
+                    shoppingService.addItem(
+                            chatId,
+                            name,
+                            price
+                    );
+
+            telegramClient.sendMessage(
+                    chatId,
+                    "Добавлено: "
+                            + item.getName()
+                            + " — "
+                            + item.getPrice()
+                            + " ₽"
+            );
+
+        } catch (NumberFormatException e) {
+
+            telegramClient.sendMessage(
+                    chatId,
+                    "Цена должна быть числом."
+            );
+        }
+    }
+
+
+
+    private void showList(long chatId)
+            throws IOException, InterruptedException {
+
+        List<ShoppingItem> items =
+                shoppingService.getItems(chatId);
+
+        if (items.isEmpty()) {
+
+            telegramClient.sendMessage(
+                    chatId,
+                    "Список покупок пуст."
+            );
+
+            return;
+        }
+
+        StringBuilder result =
+                new StringBuilder("Список покупок:\n\n");
+
+        for (ShoppingItem item : items) {
+
+            result.append(item.getId())
+                    .append(". ")
+                    .append(item.getName())
+                    .append(" — ")
+                    .append(item.getPrice())
+                    .append(" ₽\n");
+        }
+
+        result.append("\nИтого: ")
+                .append(shoppingService.getTotal(chatId))
+                .append(" ₽");
+
+        telegramClient.sendMessage(
+                chatId,
+                result.toString()
+        );
+    }
+
+
+    private void deleteItem(long chatId, String text)
+            throws IOException, InterruptedException {
+
+        String value =
+                text.substring("/delete".length()).trim();
+
+        try {
+
+            long id = Long.parseLong(value);
+
+            boolean deleted =
+                    shoppingService.deleteItem(chatId, id);
+
+            if (deleted) {
+
+                telegramClient.sendMessage(
+                        chatId,
+                        "Покупка удалена."
+                );
+
+            } else {
+
+                telegramClient.sendMessage(
+                        chatId,
+                        "Покупка с таким id не найдена."
+                );
+            }
+
+        } catch (NumberFormatException e) {
+
+            telegramClient.sendMessage(
+                    chatId,
+                    "Формат: /delete id"
+            );
+        }
+    }
+
+
+
 }

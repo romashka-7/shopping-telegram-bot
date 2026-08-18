@@ -6,11 +6,14 @@ import com.blv.shoppingbot.service.ShoppingService;
 import com.blv.shoppingbot.telegram.TelegramBot;
 import com.blv.shoppingbot.telegram.TelegramClient;
 import java.io.IOException;
+import com.blv.shoppingbot.config.DatabaseConnection;
+import java.sql.Connection;
+import java.sql.SQLException;
 
 public class Main {
 
     public static void main(String[] args)
-            throws IOException, InterruptedException {
+            throws IOException, InterruptedException, SQLException {
 
         String token = System.getenv("TELEGRAM_BOT_TOKEN");
 
@@ -35,6 +38,14 @@ public class Main {
                         telegramClient,
                         shoppingService
                 );
+
+        DatabaseConnection databaseConnection =
+                new DatabaseConnection();
+
+        try (Connection connection = databaseConnection.getConnection()) {
+            System.out.println("MySQL connection: OK");
+        }
+
 
         telegramBot.run();
     }

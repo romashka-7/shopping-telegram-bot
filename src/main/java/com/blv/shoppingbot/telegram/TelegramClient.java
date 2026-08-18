@@ -116,7 +116,7 @@ public class TelegramClient {
     public void sendMessage(
             long chatId,
             String text,
-            ReplyKeyboardMarkup keyboard
+            Object keyboard
     ) throws IOException, InterruptedException {
 
         sendMessage(

@@ -9,7 +9,7 @@ public class SendMessageRequest {
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
     @JsonProperty("reply_markup")
-    private ReplyKeyboardMarkup replyMarkup;
+    private Object replyMarkup;
 
     private final String text;
 
@@ -21,7 +21,7 @@ public class SendMessageRequest {
     public SendMessageRequest(
             long chatId,
             String text,
-            ReplyKeyboardMarkup replyMarkup
+            Object replyMarkup
     ) {
         this.chatId = chatId;
         this.text = text;
@@ -36,7 +36,7 @@ public class SendMessageRequest {
         return text;
     }
 
-    public ReplyKeyboardMarkup getReplyMarkup() {
+    public Object getReplyMarkup() {
         return replyMarkup;
     }
 }

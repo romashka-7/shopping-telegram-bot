@@ -10,6 +10,9 @@ import com.blv.shoppingbot.telegram.dto.KeyboardButton;
 import com.blv.shoppingbot.telegram.dto.ReplyKeyboardMarkup;
 import com.blv.shoppingbot.telegram.state.UserState;
 
+import com.blv.shoppingbot.telegram.dto.InlineKeyboardButton;
+import com.blv.shoppingbot.telegram.dto.InlineKeyboardMarkup;
+
 import java.util.List;
 import java.util.Map;
 import java.util.HashMap;
@@ -126,6 +129,10 @@ public class TelegramBot {
         } else if (text.startsWith("/delete ")) {
 
             deleteItem(chatId, text);
+
+        } else if (text.equals("🗑 Удалить")) {
+
+            showDeleteMenu(chatId);
 
         } else {
 
@@ -308,6 +315,10 @@ public class TelegramBot {
                                 new KeyboardButton("📋 Список")
                         ),
                         List.of(
+                                new KeyboardButton("🗑 Удалить"),
+                                new KeyboardButton("🧹 Очистить всё")
+                        ),
+                        List.of(
                                 new KeyboardButton("❓ Помощь")
                         )
                 ),
@@ -315,4 +326,38 @@ public class TelegramBot {
         );
     }
 
+
+    private void showDeleteMenu(long chatId)
+            throws IOException, InterruptedException {
+
+        List<ShoppingItem> items =
+                shoppingService.getItems(chatId);
+
+        if (items.isEmpty()) {
+            telegramClient.sendMessage(
+                    chatId,
+                    "Список покупок пуст."
+            );
+            return;
+        }
+
+        List<List<InlineKeyboardButton>> buttons =
+                items.stream()
+                        .map(item -> List.of(
+                                new InlineKeyboardButton(
+                                        item.getName() + " — " + item.getPrice() + " ₽",
+                                        "item:" + item.getId()
+                                )
+                        ))
+                        .toList();
+
+        InlineKeyboardMarkup keyboard =
+                new InlineKeyboardMarkup(buttons);
+
+        telegramClient.sendMessage(
+                chatId,
+                "Выберите товар:",
+                keyboard
+        );
+    }
 }

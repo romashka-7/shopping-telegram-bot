@@ -8,12 +8,20 @@ public class ShoppingItem {
     private final long chatId;
     private final String name;
     private final BigDecimal price;
+    private final int quantity;
 
-    public ShoppingItem(long id, long chatId, String name, BigDecimal price) {
+    public ShoppingItem(
+            long id,
+            long chatId,
+            String name,
+            BigDecimal price,
+            int quantity
+    ) {
         this.id = id;
         this.chatId = chatId;
         this.name = name;
         this.price = price;
+        this.quantity = quantity;
     }
 
     public long getId() {
@@ -30,5 +38,9 @@ public class ShoppingItem {
 
     public BigDecimal getPrice() {
         return price;
+    }
+
+    public int getQuantity() {
+        return quantity;
     }
 }

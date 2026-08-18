@@ -12,4 +12,9 @@ public interface ShoppingRepository {
     List<ShoppingItem> findAllByChatId(long chatId);
 
     boolean deleteById(long chatId, long id);
+
+    void deleteAllByChatId(long chatId);
+
+    boolean updateQuantity(long chatId, long id, int quantity);
+
 }

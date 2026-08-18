@@ -17,7 +17,7 @@ public class InMemoryShoppingRepository implements ShoppingRepository {
     public ShoppingItem save(long chatId, String name, BigDecimal price) {
 
         ShoppingItem item =
-                new ShoppingItem(nextId++, chatId, name, price);
+                new ShoppingItem(nextId++, chatId, name, price, 1);
 
         items.put(item.getId(), item);
 
@@ -43,6 +43,37 @@ public class InMemoryShoppingRepository implements ShoppingRepository {
         }
 
         items.remove(id);
+        return true;
+    }
+
+
+    @Override
+    public void deleteAllByChatId(long chatId) {
+
+        items.values().removeIf(
+                item -> item.getChatId() == chatId
+        );
+    }
+
+    @Override
+    public boolean updateQuantity(long chatId, long id, int quantity) {
+
+        ShoppingItem item = items.get(id);
+
+        if (item == null || item.getChatId() != chatId) {
+            return false;
+        }
+
+        ShoppingItem updatedItem = new ShoppingItem(
+                item.getId(),
+                item.getChatId(),
+                item.getName(),
+                item.getPrice(),
+                quantity
+        );
+
+        items.put(id, updatedItem);
+
         return true;
     }
 }

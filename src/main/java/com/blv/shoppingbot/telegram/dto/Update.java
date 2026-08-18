@@ -8,6 +8,8 @@ public class Update {
 
     @JsonProperty("update_id")
     private long updateId;
+    @JsonProperty("callback_query")
+    private CallbackQuery callbackQuery;
 
     private Message message;
 
@@ -20,5 +22,9 @@ public class Update {
 
     public Message getMessage() {
         return message;
+    }
+
+    public CallbackQuery getCallbackQuery() {
+        return callbackQuery;
     }
 }

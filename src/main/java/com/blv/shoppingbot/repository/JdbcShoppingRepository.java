@@ -48,7 +48,8 @@ public class JdbcShoppingRepository implements ShoppingRepository {
                             id,
                             chatId,
                             name,
-                            price
+                            price,
+                            1
                     );
                 }
             }
@@ -69,7 +70,7 @@ public class JdbcShoppingRepository implements ShoppingRepository {
     public List<ShoppingItem> findAllByChatId(long chatId) {
 
         String sql = """
-                SELECT id, chat_id, name, price
+                SELECT id, chat_id, name, price, quantity
                 FROM shopping_items
                 WHERE chat_id = ?
                 ORDER BY id
@@ -93,7 +94,8 @@ public class JdbcShoppingRepository implements ShoppingRepository {
                             resultSet.getLong("id"),
                             resultSet.getLong("chat_id"),
                             resultSet.getString("name"),
-                            resultSet.getBigDecimal("price")
+                            resultSet.getBigDecimal("price"),
+                            resultSet.getInt("quantity")
                     );
 
                     items.add(item);
@@ -136,6 +138,56 @@ public class JdbcShoppingRepository implements ShoppingRepository {
                     "Failed to delete shopping item",
                     e
             );
+        }
+    }
+
+    @Override
+    public void deleteAllByChatId(long chatId) {
+
+        String sql =
+                "DELETE FROM shopping_items WHERE chat_id = ?";
+        String resetSql =
+                "ALTER TABLE shopping_items AUTO_INCREMENT = 1";
+
+        try (
+                Connection connection =
+                        databaseConnection.getConnection();
+
+                PreparedStatement statement =
+                        connection.prepareStatement(sql)
+        ) {
+
+            statement.setLong(1, chatId);
+            statement.executeUpdate();
+
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+
+    @Override
+    public boolean updateQuantity(long chatId, long id, int quantity) {
+
+        String sql = """
+            UPDATE shopping_items
+            SET quantity = ?
+            WHERE id = ? AND chat_id = ?
+            """;
+
+        try (
+                Connection connection = databaseConnection.getConnection();
+                PreparedStatement statement = connection.prepareStatement(sql)
+        ) {
+
+            statement.setInt(1, quantity);
+            statement.setLong(2, id);
+            statement.setLong(3, chatId);
+
+            return statement.executeUpdate() > 0;
+
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
         }
     }
 }

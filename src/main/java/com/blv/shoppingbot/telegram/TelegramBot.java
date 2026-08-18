@@ -6,7 +6,13 @@ import com.blv.shoppingbot.telegram.dto.Update;
 import com.blv.shoppingbot.model.ShoppingItem;
 import com.blv.shoppingbot.service.ShoppingService;
 
+import com.blv.shoppingbot.telegram.dto.KeyboardButton;
+import com.blv.shoppingbot.telegram.dto.ReplyKeyboardMarkup;
+import com.blv.shoppingbot.telegram.state.UserState;
+
 import java.util.List;
+import java.util.Map;
+import java.util.HashMap;
 
 import java.io.IOException;
 
@@ -14,7 +20,7 @@ public class TelegramBot {
 
     private final TelegramClient telegramClient;
     private final ShoppingService shoppingService;
-
+    private final Map<Long, UserState> userStates = new HashMap<>();
     public TelegramBot(
             TelegramClient telegramClient,
             ShoppingService shoppingService
@@ -72,14 +78,23 @@ public class TelegramBot {
     private void handleMessage(long chatId, String text)
             throws IOException, InterruptedException {
 
+        UserState state =
+                userStates.getOrDefault(chatId, UserState.IDLE);
+
+        if (state == UserState.WAITING_FOR_ITEM) {
+            addItemFromInput(chatId, text);
+            return;
+        }
+
         if (text.equals("/start")) {
 
             telegramClient.sendMessage(
                     chatId,
-                    "Привет! Я Shopping Tracker Bot."
+                    "Добро пожаловать в Shopping Tracker Bot!",
+                    createMainKeyboard()
             );
 
-        } else if (text.equals("/help")) {
+        } else if (text.equals("/help") || text.equals("❓ Помощь")) {
 
             telegramClient.sendMessage(
                     chatId,
@@ -91,11 +106,20 @@ public class TelegramBot {
                     """
             );
 
+        } else if (text.equals("➕ Добавить")) {
+
+            userStates.put(chatId, UserState.WAITING_FOR_ITEM);
+
+            telegramClient.sendMessage(
+                    chatId,
+                    "Введите название и цену товара.\nНапример: Молоко 120"
+            );
+
         } else if (text.startsWith("/add ")) {
 
             addItem(chatId, text);
 
-        } else if (text.equals("/list")) {
+        } else if (text.equals("/list") || text.equals("📋 Список")) {
 
             showList(chatId);
 
@@ -156,6 +180,43 @@ public class TelegramBot {
             telegramClient.sendMessage(
                     chatId,
                     "Цена должна быть числом."
+            );
+        }
+    }
+
+
+    private void addItemFromInput(long chatId, String text)
+            throws IOException, InterruptedException {
+
+        int lastSpace = text.lastIndexOf(" ");
+
+        if (lastSpace == -1) {
+            telegramClient.sendMessage(
+                    chatId,
+                    "Введите так: Молоко 120"
+            );
+            return;
+        }
+
+        String name = text.substring(0, lastSpace).trim();
+        String price = text.substring(lastSpace + 1).trim();
+
+        try {
+            ShoppingItem item =
+                    shoppingService.addItem(chatId, name, price);
+
+            userStates.put(chatId, UserState.IDLE);
+
+            telegramClient.sendMessage(
+                    chatId,
+                    "Добавлено: " + item.getName()
+                            + " — " + item.getPrice() + " ₽"
+            );
+
+        } catch (NumberFormatException e) {
+            telegramClient.sendMessage(
+                    chatId,
+                    "Цена должна быть числом"
             );
         }
     }
@@ -239,6 +300,19 @@ public class TelegramBot {
         }
     }
 
-
+    private ReplyKeyboardMarkup createMainKeyboard() {
+        return new ReplyKeyboardMarkup(
+                List.of(
+                        List.of(
+                                new KeyboardButton("➕ Добавить"),
+                                new KeyboardButton("📋 Список")
+                        ),
+                        List.of(
+                                new KeyboardButton("❓ Помощь")
+                        )
+                ),
+                true
+        );
+    }
 
 }

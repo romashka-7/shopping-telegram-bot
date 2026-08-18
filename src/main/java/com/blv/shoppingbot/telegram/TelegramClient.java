@@ -12,6 +12,9 @@ import com.blv.shoppingbot.telegram.dto.GetMeResponse;
 import com.blv.shoppingbot.telegram.dto.GetUpdatesResponse;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import com.blv.shoppingbot.telegram.dto.KeyboardButton;
+import com.blv.shoppingbot.telegram.dto.ReplyKeyboardMarkup;
+
 public class TelegramClient {
     private final String token;
     private final HttpClient httpClient;
@@ -72,18 +75,15 @@ public class TelegramClient {
         System.out.println("Username: " + getMeResponse.getResult().getUsername());
     }
 
-
-    public void sendMessage(long chatId, String text)
+    private void sendMessage(SendMessageRequest sendMessageRequest)
             throws IOException, InterruptedException {
 
         String url = "https://api.telegram.org/bot"
                 + token
                 + "/sendMessage";
 
-        SendMessageRequest sendMessageRequest =
-                new SendMessageRequest(chatId, text);
-
-        String json = objectMapper.writeValueAsString(sendMessageRequest);
+        String json =
+                objectMapper.writeValueAsString(sendMessageRequest);
 
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create(url))
@@ -97,6 +97,30 @@ public class TelegramClient {
                         HttpResponse.BodyHandlers.ofString()
                 );
 
-        System.out.println("sendMessage status: " + response.statusCode());
+        System.out.println(
+                "sendMessage status: " + response.statusCode()
+        );
+        System.out.println("sendMessage body: " + response.body());
+    }
+
+    public void sendMessage(long chatId, String text)
+            throws IOException, InterruptedException {
+
+        SendMessageRequest request =
+                new SendMessageRequest(chatId, text);
+
+        sendMessage(request);
+    }
+
+
+    public void sendMessage(
+            long chatId,
+            String text,
+            ReplyKeyboardMarkup keyboard
+    ) throws IOException, InterruptedException {
+
+        sendMessage(
+                new SendMessageRequest(chatId, text, keyboard)
+        );
     }
 }

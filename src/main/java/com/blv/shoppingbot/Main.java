@@ -9,6 +9,8 @@ import java.io.IOException;
 import com.blv.shoppingbot.config.DatabaseConnection;
 import java.sql.Connection;
 import java.sql.SQLException;
+import com.blv.shoppingbot.repository.JdbcShoppingRepository;
+
 
 public class Main {
 
@@ -24,8 +26,11 @@ public class Main {
             return;
         }
 
+        DatabaseConnection databaseConnection =
+                new DatabaseConnection();
+
         ShoppingRepository repository =
-                new InMemoryShoppingRepository();
+                new JdbcShoppingRepository(databaseConnection);
 
         ShoppingService shoppingService =
                 new ShoppingService(repository);
@@ -38,9 +43,6 @@ public class Main {
                         telegramClient,
                         shoppingService
                 );
-
-        DatabaseConnection databaseConnection =
-                new DatabaseConnection();
 
         try (Connection connection = databaseConnection.getConnection()) {
             System.out.println("MySQL connection: OK");
